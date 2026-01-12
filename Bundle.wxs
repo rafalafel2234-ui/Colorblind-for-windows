@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi" xmlns:bal="http://schemas.microsoft.com/wix/BalExtension">
+  <Bundle Name="DaltonismoFilter" Version="1.0.0.0" Manufacturer="SuaEmpresa" UpgradeCode="4f6d9a2b-8c7e-4b2f-9d1a-e5c3b2a1f0d9">
+    <BootstrapperApplicationRef Id="WixStandardBootstrapperApplication.HyperlinkLicense" />
+
+    <Chain>
+      <!-- O MSI deve existir no mesmo diretório do bundle ao chamar light/candle -->
+      <MsiPackage SourceFile="DaltonismoFilter.msi" DisplayInternalUI="no" />
+    </Chain>
+  </Bundle>
+</Wix>

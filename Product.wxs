@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="DaltonismoFilter" Language="1046" Version="1.0.0.0" Manufacturer="SuaEmpresa" UpgradeCode="b3a9f2d4-6f8b-4c6d-9a4e-0f1e2d3c4b5a">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine" />
+
+    <MediaTemplate />
+
+    <Property Id="ARPCONTACT" Value="Suporte DaltonismoFilter" />
+    <Property Id="INSTALLSTARTUP" Value="1" />
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFilesFolder">
+        <Directory Id="INSTALLFOLDER" Name="DaltonismoFilter" />
+      </Directory>
+
+      <Directory Id="ProgramMenuFolder">
+        <Directory Id="ApplicationProgramsFolder" Name="DaltonismoFilter" />
+      </Directory>
+    </Directory>
+
+    <DirectoryRef Id="INSTALLFOLDER">
+      <Component Id="cmpDaltonismoExe" Guid="a1d2c3e4-5678-49ab-9cde-111111111111" Win64="yes">
+        <File Id="filDaltonismoExe" Source="..\DaltonismoFilter\bin\Release\net8.0-windows\win-x64\publish\DaltonismoFilter.exe" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <!-- Atalho no menu Iniciar (All Users) -->
+    <DirectoryRef Id="ApplicationProgramsFolder">
+      <Component Id="cmpStartMenuShortcut" Guid="b2c3d4e5-6789-4abc-9def-222222222222" Win64="yes">
+        <!-- Cria atalho que aponta diretamente para o executável instalado -->
+        <Shortcut Id="DaltonismoStartMenuShortcut"
+                  Name="DaltonismoFilter"
+                  Description="Abrir DaltonismoFilter"
+                  Target="[INSTALLFOLDER]DaltonismoFilter.exe"
+                  WorkingDirectory="INSTALLFOLDER" />
+        <RemoveFolder Id="RemoveApplicationProgramsFolder" On="uninstall" />
+        <!-- Mantive um RegistryValue como KeyPath para este componente -->
+        <RegistryValue Root="HKCU" Key="Software\DaltonismoFilter" Name="installed" Type="string" Value="yes" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <!-- Componente para registrar Run em HKCU (por compatibilidade com o código que usa HKCU) -->
+    <DirectoryRef Id="INSTALLFOLDER">
+      <Component Id="cmpRunRegistry" Guid="c3d4e5f6-7890-4bcd-9efa-333333333333" Win64="yes">
+        <RegistryValue Root="HKCU"
+                       Key="Software\Microsoft\Windows\CurrentVersion\Run"
+                       Name="DaltonismoFilter"
+                       Type="string"
+                       Value="&quot;[INSTALLFOLDER]DaltonismoFilter.exe&quot;"
+                       KeyPath="no" />
+        <Condition>INSTALLSTARTUP = "1"</Condition>
+      </Component>
+    </DirectoryRef>
+
+    <Feature Id="MainFeature" Title="DaltonismoFilter" Level="1">
+      <ComponentRef Id="cmpDaltonismoExe" />
+      <ComponentRef Id="cmpStartMenuShortcut" />
+      <ComponentRef Id="cmpRunRegistry" />
+    </Feature>
+
+    <UI>
+      <UIRef Id="WixUI_InstallDir" />
+
+      <Dialog Id="StartupDlg" Width="370" Height="270" Title="[ProductName] - Configuração">
+        <Control Id="Banner" Type="Bitmap" X="0" Y="0" Width="370" Height="44" />
+
+        <Control Id="Description" Type="Text" X="15" Y="52" Width="340" Height="90" Transparent="yes" NoPrefix="yes">
+          <Text>Deseja que o DaltonismoFilter inicie automaticamente quando o computador for ligado? Esta opção criará uma entrada para o usuário atual (HKCU) e requer privilégios de administrador somente se instalar em Program Files.</Text>
+        </Control>
+
+        <Control Id="Note" Type="Text" X="15" Y="145" Width="340" Height="30" Transparent="yes" NoPrefix="yes">
+          <Text><![CDATA[Observação: esta instalação é para todos os usuários e será instalada em Program Files. O instalador solicitará elevação (UAC).]]></Text>
+        </Control>
+
+        <Control Id="StartupCheckbox" Type="CheckBox" X="15" Y="180" Width="340" Height="18" Property="INSTALLSTARTUP" CheckBoxValue="1" Text="Iniciar DaltonismoFilter junto com o Windows para o usuário atual" />
+
+        <Control Id="Back" Type="PushButton" X="180" Y="230" Width="56" Height="17" Text="&lt; Voltar">
+          <Publish Event="NewDialog" Value="InstallDirDlg">1</Publish>
+        </Control>
+        <Control Id="Next" Type="PushButton" X="240" Y="230" Width="56" Height="17" Text="Próximo &gt;">
+          <Publish Event="NewDialog" Value="VerifyReadyDlg">1</Publish>
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="300" Y="230" Width="56" Height="17" Text="Cancelar">
+          <Publish Event="SpawnDialog" Value="CancelDlg">1</Publish>
+        </Control>
+      </Dialog>
+
+      <InstallUISequence>
+        <Show Dialog="StartupDlg" Before="VerifyReadyDlg">NOT Installed</Show>
+      </InstallUISequence>
+    </UI>
+
+    <Upgrade Id="b3a9f2d4-6f8b-4c6d-9a4e-0f1e2d3c4b5a" />
+  </Product>
+</Wix>
